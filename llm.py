@@ -1,11 +1,14 @@
+import logging
 import random
 import httpx
 
-from config import OLLAMA_URL, OLLAMA_MODEL
+import config
 from prompts import SYSTEM_PROMPT, ERROR_PHRASES, PROVOCATION_PHRASES, UNCERTAINTY_KEYWORDS
 
 
 def _is_uncertain(answer: str, user_text: str) -> bool:
+    if not answer:
+        return True
     lowered = answer.lower()
     if any(kw in lowered for kw in UNCERTAINTY_KEYWORDS):
         return True
@@ -15,9 +18,10 @@ def _is_uncertain(answer: str, user_text: str) -> bool:
     return False
 
 
-async def ask_llm(user_text: str) -> str:
+async def ask_llm(user_text: str) -> tuple[str, str]:
+    """Returns (llm_raw, bot_reply). llm_raw is what the model said, bot_reply is what gets sent."""
     payload = {
-        "model": OLLAMA_MODEL,
+        "model": config.OLLAMA_MODEL,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_text},
@@ -26,15 +30,17 @@ async def ask_llm(user_text: str) -> str:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            response = await client.post(f"{OLLAMA_URL}/api/chat", json=payload)
+        async with httpx.AsyncClient(timeout=config.OLLAMA_TIMEOUT) as client:
+            response = await client.post(f"{config.OLLAMA_URL}/api/chat", json=payload)
             response.raise_for_status()
             data = response.json()
-            answer = data["message"]["content"].strip()
+            llm_raw = data["message"]["content"].strip()
 
-        if _is_uncertain(answer, user_text):
-            return random.choice(PROVOCATION_PHRASES)
+        if _is_uncertain(llm_raw, user_text):
+            return llm_raw, random.choice(PROVOCATION_PHRASES)
 
-        return answer
-    except Exception:
-        return random.choice(ERROR_PHRASES)
+        return llm_raw, llm_raw
+    except Exception as e:
+        logging.error("LLM error: %s", e)
+        error_phrase = random.choice(ERROR_PHRASES)
+        return "[error]", error_phrase

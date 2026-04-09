@@ -1,20 +1,52 @@
 import asyncio
 import logging
+import httpx
+import config
 from aiogram import Bot, Dispatcher
-from config import BOT_TOKEN, OLLAMA_MODEL, OLLAMA_URL
 from handlers import router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 
 
+async def select_model() -> None:
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(f"{config.OLLAMA_URL}/api/tags")
+            models = [m["name"] for m in response.json().get("models", [])]
+    except Exception as e:
+        print(f"⚠️  Не удалось подключиться к Ollama ({config.OLLAMA_URL}): {e}")
+        print(f"⚠️  Используется модель по умолчанию: {config.OLLAMA_MODEL}\n")
+        return
+
+    print("\nДоступные модели:")
+    for i, name in enumerate(models, 1):
+        marker = " (по умолчанию)" if name == config.OLLAMA_MODEL else ""
+        print(f"  {i}. {name}{marker}")
+
+    print(f"\nВведите номер модели или нажмите Enter для использования [{config.OLLAMA_MODEL}]: ", end="", flush=True)
+    choice = input().strip()
+
+    if choice == "":
+        return
+
+    if choice.isdigit() and 1 <= int(choice) <= len(models):
+        config.OLLAMA_MODEL = models[int(choice) - 1]
+    else:
+        print(f"⚠️  Неверный выбор. Используется: {config.OLLAMA_MODEL}\n")
+
+
 async def main() -> None:
-    bot = Bot(token=BOT_TOKEN)
+    await select_model()
+    bot = Bot(token=config.BOT_TOKEN)
     dp = Dispatcher()
     dp.include_router(router)
     info = await bot.get_me()
-    logging.info("Bot started: @%s | LLM: %s @ %s", info.username, OLLAMA_MODEL, OLLAMA_URL)
+    logging.info("Bot started: @%s | LLM: %s @ %s", info.username, config.OLLAMA_MODEL, config.OLLAMA_URL)
     await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
