@@ -1,86 +1,92 @@
-# Telegram-бот с локальной LLM
+# Telegram Bot with Local LLM
 
-## 🎯 Цель
-Разработать Telegram-бота, который работает как простой AI-чат, используя локальную языковую модель (LLM).
-
----
-
-## 🧠 Описание задачи
-Необходимо создать Telegram-бота, который:
-
-- принимает текстовые сообщения от пользователя
-- передает их в локальную LLM
-- возвращает сгенерированный ответ обратно в Telegram
-
-❗ **Важно:**  
-Каждое сообщение должно обрабатываться независимо, без хранения истории диалога.
+## 🎯 Goal
+Develop a Telegram bot that works as a simple AI chat using a local language model (LLM).
 
 ---
 
-## ⚙️ Технические требования MVP
-### 🛠️ Нефункциональные требования требования
+## 🧠 Task Description
+Need to create a Telegram bot that:
+
+- accepts text messages from user
+- passes them to local LLM
+- returns generated response back to Telegram
+
+❗ **Important:**  
+Each message must be processed independently, without storing chat history.
+
+---
+
+## ⚙️ MVP Technical Requirements
+### 🛠️ Non-functional Requirements
 
 #### 1. LLM
-Обязательно используем локальную LLM Ollama с моделью `qwen3:0.6b`
+Must use local Ollama LLM with model `qwen3:0.6b`
 
-#### 2. Язык программирования
+#### 2. Programming Language
 - Python
-- aiogram для взаимодействия с Telegram API
-- другие либы не используем, кроме стандартных и необходимых для работы с Telegram и LLM
-- 
+- aiogram for Telegram API interaction
+- no other libraries except standard and necessary for Telegram and LLM work
+
 #### 3. Telegram API
-Использовать Telegram Bot API через:
+Use Telegram Bot API through:
 - polling
-- НЕ используем webhook
+- NO webhooks
 
-#### 4. Архитектура
-- простота и чистота архитектура:
+#### 4. Architecture
+- simplicity and clean architecture:
 ```Telegram → Bot → LLM → Bot → Telegram```
-- Без базы данных и без хранения состояния - бот не хранит историю диалога.
+- No database and no state storage - bot doesn't store chat history.
 
-#### 5. Требования к написанию код
-- Код должен быть сгенерирован код частями, а не написан полностью
-- По мере выполнения задач, код должен дорабатываться и исправляться, а не генерироваться заново
-
----
-
-### 📦 Функциональные требования
-1. Бот должен отвечать на любые текстовые сообщения:
-- получить сообщение из Telegram
-- Отправить текст в локальную LLM
-- Получить ответ
-- Вернуть ответ пользователю
-2. Бот должен корректно обрабатывать ошибки (например, если LLM недоступна или произошла ошибка при генерации ответа), не падая и не зависая. Информировать пользователя об ошибкеп, но не технической информацией, а обтекаемой прикольной фразой.
-3. Бот должен работать стабильно при нескольких запросах подряд
-4. Если бот знает ответ, то он отвечает
-5. Если бот не знает или сомневается в ответе, то он провоцирует фразами типа:
-- "Ты реально этого не знаешь? Прикалываешься надо мной!"
-- "Такое даже первоклассники знают. Не трать моё время."
-- «Слушай, если ты этого не знаешь, нам нам с тобой не о чем говорить.»
-- «Давай не тратить время на такие простые вопросы, сначала разберись с базой.»
-- «Что за глупость. Похоже, мы на разных уровнях — продолжать смысла нет.»
-- «Я не готов объяснять такие базовые вещи с нуля.»
-- «Вот ты сейчас серьёзно или шутишь?»
-- «Это не тот уровень дискуссии, на который я рассчитывал.»
-- «Не, я пас, дальше без меня.»
-- и тому подобное
-- Бот обработку `/start` команды, которая будет отправлять приветственное сообщение
-- Сделать отдельный модуль/страницу для настройки системного промпта
+#### 5. Code Writing Requirements
+- Code should be generated in parts, not written completely
+- As tasks are completed, code should be improved and fixed, not regenerated
 
 ---
 
-## 📤 Результат
+### 📦 Functional Requirements
+1. Bot must respond to any text messages:
+   - receive message from Telegram
+   - Send text to local LLM
+   - Get response
+   - Return response to user
 
-1. Проверить работу бота
-2. Подготовить документацию, которая должна быть понятна для понимания студентом:
-- скорректировать краткое описание (`overview.md`) по итогу разработки: какой стек и архитектура использовались, как работает решение, какие есть ограничения и бонусные фичи (если были реализованы)
-- Подготовить инструкцию по запуску бота (`README.md`): какие инструменты и LLM использовать, команды и прочее
+2. Bot must correctly handle errors (e.g., if LLM unavailable or error during generation), not crash or hang. Inform user about error, but not with technical info, with a witty phrase.
+
+3. Bot should work stably with multiple requests in a row
+
+4. If bot knows the answer, it answers
+
+5. If bot doesn't know or is unsure about the answer, it provokes with phrases like:
+   - "You really don't know that? Are you messing with me!"
+   - "Even first graders know that. Don't waste my time."
+   - "Listen, if you don't know that, we have nothing to talk about."
+   - "Let's not waste time on such simple questions, figure out the basics first."
+   - "What nonsense. Looks like we're on different levels — no point in continuing."
+   - "I'm not ready to explain such basic things from scratch."
+   - "Are you serious right now or joking?"
+   - "This is not the level of discussion I was expecting."
+   - "No, I pass, count me out."
+   - and similar
+
+6. Handle `/start` command which will send welcome message
+
+7. Create separate module for setting up system prompt
 
 ---
 
-## ⭐ Функциональность в будущий роудмап
-- Выбор модели через команду
-- Логирование запросов
+## 📤 Result
+
+1. Check bot functionality
+2. Prepare documentation that should be clear for student understanding:
+   - correct brief description (`overview.md`) based on development results: what stack and architecture were used, how solution works, what limitations and bonus features (if implemented) exist
+   - Prepare bot running instructions (`README.md`): what tools and LLM to use, commands and more
+
+---
+
+## ⭐ Functionality for Future Roadmap
+- Model selection via command
+- Request logging
 
 
 

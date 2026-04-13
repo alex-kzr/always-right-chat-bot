@@ -1,127 +1,128 @@
 # Always Right Bot
 
-Telegram-бот с характером: отвечает на вопросы через локальную языковую модель, а если сомневается — ставит тебя на место вместо того, чтобы признать незнание.
+A Telegram bot with personality: answers questions through a local language model, but if it's unsure — puts you in your place instead of admitting ignorance.
 
 ---
 
-## Требования
+## Requirements
 
 - Python 3.10+
-- [Ollama](https://ollama.com/) — локальный сервер для запуска LLM
-- Модель `qwen3:0.6b`
-- Токен Telegram-бота (получить у [@BotFather](https://t.me/BotFather))
+- [Ollama](https://ollama.com/) — local server for running LLM
+- Model `qwen3:0.6b`
+- Telegram bot token (get from [@BotFather](https://t.me/BotFather))
 
 ---
 
-## Установка
+## Installation
 
-### 1. Клонировать репозиторий
+### 1. Clone the repository
 
 ```bash
-git clone <url репозитория>
+git clone <repository url>
 cd always-right-bot
 ```
 
-### 2. Установить зависимости
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Создать файл `.env`
+### 3. Create `.env` file
 
-Скопируй пример и заполни своими данными:
+Copy the example and fill in your data:
 
 ```bash
 cp .env.example .env
 ```
 
-Открой `.env` и укажи токен бота:
+Open `.env` and specify your bot token:
 
 ```
-BOT_TOKEN=твой_токен_от_BotFather
+BOT_TOKEN=your_token_from_BotFather
 OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3:0.6b
+OLLAMA_TIMEOUT=120
 ```
 
 ---
 
-## Запуск Ollama и загрузка модели
+## Running Ollama and loading the model
 
-### 1. Установить Ollama
+### 1. Install Ollama
 
-Скачай и установи с [ollama.com](https://ollama.com/download).
+Download and install from [ollama.com](https://ollama.com/download).
 
-### 2. Запустить сервер Ollama
+### 2. Start Ollama server
 
 ```bash
 ollama serve
 ```
 
-### 3. Загрузить модель
+### 3. Load the model
 
 ```bash
 ollama pull qwen3:0.6b
 ```
 
-Загрузка займёт несколько минут (размер модели ~500 МБ).
+Download will take a few minutes (model size ~500 MB).
 
 ---
 
-## Запуск бота
+## Running the bot
 
 ```bash
 python bot.py
 ```
 
-Если всё настроено правильно, в терминале появится сообщение о старте polling. Бот готов к работе.
+If everything is configured correctly, you'll see a polling startup message in the terminal. The bot is ready to work.
 
-Для остановки нажми `Ctrl+C`.
+To stop, press `Ctrl+C`.
 
 ---
 
-## Команды бота
+## Bot commands
 
-| Команда / действие | Что происходит |
+| Command / action | What happens |
 |---|---|
-| `/start` | Приветственное сообщение |
-| Любое текстовое сообщение | Бот отвечает через LLM |
-| Фото, голос, файлы | Игнорируются |
+| `/start` | Welcome message |
+| Any text message | Bot responds via LLM |
+| Photos, voice, files | Ignored |
 
 ---
 
-## Как работает бот
+## How the bot works
 
-1. Ты пишешь сообщение в Telegram
-2. Бот отправляет текст в локальную LLM (Ollama)
-3. LLM генерирует ответ
-4. Если ответ содержит признаки неуверенности — бот заменяет его на дерзкую провокационную фразу
-5. Ответ отправляется тебе
+1. You write a message in Telegram
+2. Bot sends text to local LLM (Ollama)
+3. LLM generates a response
+4. If the response contains signs of uncertainty — bot replaces it with a bold provocative phrase
+5. Response is sent to you
 
-История диалога **не хранится** — каждое сообщение обрабатывается независимо.
+Chat history is **not stored** — each message is processed independently.
 
 ---
 
-## Возможные проблемы
+## Troubleshooting
 
-### Бот не запускается: `BOT_TOKEN is not set`
-Убедись, что файл `.env` существует и содержит строку `BOT_TOKEN=...`
+### Bot doesn't start: `BOT_TOKEN is not set`
+Make sure the `.env` file exists and contains the line `BOT_TOKEN=...`
 
-### Бот отвечает фразой об ошибке
-Ollama не запущена или недоступна. Проверь:
+### Bot responds with an error phrase
+Ollama is not running or not accessible. Check:
 ```bash
-# Убедись, что Ollama работает
+# Make sure Ollama is running
 ollama serve
 
-# Убедись, что модель загружена
+# Make sure the model is loaded
 ollama list
 ```
 
-### Бот не отвечает на сообщения
-Проверь, что другой экземпляр бота с тем же токеном не запущен.
+### Bot doesn't respond to messages
+Check that another instance of the bot with the same token is not running.
 
-### Ошибка при установке зависимостей
-Убедись, что используешь Python 3.10 или новее:
+### Error installing dependencies
+Make sure you're using Python 3.10 or later:
 ```bash
 python --version
 ```

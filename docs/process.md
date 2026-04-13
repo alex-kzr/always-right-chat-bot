@@ -1,113 +1,113 @@
-# ⚙️ Инструкция для агента — процесс выполнения задач
+# ⚙️ Agent Instruction — Task Execution Process
 
-Этот документ описывает, как агент должен брать задачи из плана и выполнять их шаг за шагом.
-
----
-
-## 📖 Шаг 1 — Прочитать документацию
-
-Перед началом работы агент обязан прочитать:
-
-1. `SPEC.md` — техническое задание проекта
-2. `docs/overview.md` — описание проекта, архитектура, стек
-3. `docs/plan.md` — список всех задач и их статусы
-
-Это обязательно, даже если агент уже работал над проектом ранее — документы могут быть обновлены.
+This document describes how the agent should take tasks from the plan and execute them step by step.
 
 ---
 
-## 🔍 Шаг 2 — Выбрать задачу
+## 📖 Step 1 — Read Documentation
 
-Найти в `docs/plan.md` **первую задачу сверху** со статусом `ToDo`.
+Before starting, the agent must read:
 
-Правила выбора:
-- Задачи выполняются строго по порядку (TASK-01, TASK-02, ...)
-- Нельзя брать задачу, если предыдущая ещё не `Done`
-- Если все задачи `Done` — работа завершена, сообщить об этом пользователю
+1. `SPEC.md` — project technical specification
+2. `docs/overview.md` — project description, architecture, stack
+3. `docs/plan.md` — list of all tasks and their statuses
+
+This is mandatory, even if the agent has worked on the project before — documents may be updated.
 
 ---
 
-## ✏️ Шаг 3 — Сменить статус на `InProgress`
+## 🔍 Step 2 — Choose a Task
 
-В файле `docs/plan.md` изменить статус выбранной задачи:
+Find in `docs/plan.md` the **first task from the top** with status `ToDo`.
+
+Selection rules:
+- Tasks are executed strictly in order (TASK-01, TASK-02, ...)
+- Cannot take a task if the previous one is not yet `Done`
+- If all tasks are `Done` — work is complete, inform the user
+
+---
+
+## ✏️ Step 3 — Change Status to `InProgress`
+
+In the file `docs/plan.md` change the status of the selected task:
 
 ```
-**Статус:** `ToDo`
+**Status:** `ToDo`
 ```
 →
 ```
-**Статус:** `InProgress`
+**Status:** `InProgress`
 ```
 
-Сохранить файл.
+Save the file.
 
 ---
 
-## 🛠️ Шаг 4 — Выполнить задачу
+## 🛠️ Step 4 — Execute the Task
 
-Выполнить задачу строго по её описанию и Definition of Done.
+Execute the task strictly according to its description and Definition of Done.
 
-Общие правила при выполнении:
+General rules when executing:
 
-### 📝 Работа с кодом
-- Читать существующие файлы перед их изменением
-- Вносить изменения инкрементально — не переписывать файлы целиком без необходимости
-- Не добавлять функциональность, не описанную в задаче
-- Не рефакторить код вне рамок задачи
-- Не добавлять комментарии и docstring к коду, который не изменялся
+### 📝 Working with code
+- Read existing files before modifying them
+- Make changes incrementally — don't rewrite files entirely without need
+- Don't add functionality not described in the task
+- Don't refactor code outside the scope of the task
+- Don't add comments and docstrings to code that wasn't changed
 
-### 🧱 Архитектурные ограничения (из SPEC.md)
-- Только Python + aiogram + httpx/requests — никаких лишних библиотек
-- Polling, не webhook
-- Никакой базы данных, никакого хранения состояния
-- Конфигурация — только через переменные окружения
+### 🧱 Architectural constraints (from SPEC.md)
+- Only Python + aiogram + httpx/requests — no extra libraries
+- Polling, not webhook
+- No database, no state storage
+- Configuration — only through environment variables
 
-### ✅ Проверка Definition of Done
-После выполнения задачи — пройтись по каждому пункту DoD и убедиться, что он выполнен.
+### ✅ Check Definition of Done
+After completing the task — go through each DoD point and ensure it's complete.
 
 ---
 
-## ✅ Шаг 5 — Сменить статус на `Done`
+## ✅ Step 5 — Change Status to `Done`
 
-В файле `docs/plan.md` изменить статус задачи:
+In the file `docs/plan.md` change the task status:
 
 ```
-**Статус:** `InProgress`
+**Status:** `InProgress`
 ```
 →
 ```
-**Статус:** `Done`
+**Status:** `Done`
 ```
 
-Сохранить файл.
+Save the file.
 
 ---
 
-## 🔁 Шаг 6 — Повторить
+## 🔁 Step 6 — Repeat
 
-Вернуться к **Шагу 2** и взять следующую задачу.
-
----
-
-## 🚫 Чего агент не должен делать
-
-- Не брать следующую задачу, не завершив текущую
-- Не менять статус задачи на `Done` без выполнения всех пунктов DoD
-- Не изменять `docs/plan.md` иначе, чем смена статуса задачи
-- Не создавать новые задачи в плане без явного запроса пользователя
-- Не менять архитектуру или стек без согласования с пользователем
-- Не пропускать шаг чтения документации
+Return to **Step 2** and take the next task.
 
 ---
 
-## 📌 Краткий чеклист для каждой задачи
+## 🚫 What the agent should not do
+
+- Don't take the next task before completing the current one
+- Don't change task status to `Done` without completing all DoD points
+- Don't modify `docs/plan.md` except to change task status
+- Don't create new tasks in the plan without explicit user request
+- Don't change architecture or stack without user agreement
+- Don't skip the documentation reading step
+
+---
+
+## 📌 Quick checklist for each task
 
 ```
-[ ] Прочитал SPEC.md, overview.md, plan.md
-[ ] Нашёл первую задачу со статусом ToDo
-[ ] Сменил статус на InProgress
-[ ] Выполнил задачу согласно описанию
-[ ] Проверил каждый пункт Definition of Done
-[ ] Сменил статус на Done
-[ ] Готов к следующей задаче
+[ ] Read SPEC.md, overview.md, plan.md
+[ ] Found first task with ToDo status
+[ ] Changed status to InProgress
+[ ] Completed task according to description
+[ ] Checked each Definition of Done point
+[ ] Changed status to Done
+[ ] Ready for next task
 ```

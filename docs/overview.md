@@ -1,106 +1,106 @@
-# 🤖 Always Right Bot — Обзор проекта
+# 🤖 Always Right Bot — Project Overview
 
-## 🎯 Цель
+## 🎯 Goal
 
-Telegram-бот с характером: отвечает на вопросы через локальную LLM, а если модель выражает неуверенность или не понимает вопрос — бот провоцирует пользователя дерзкими фразами вместо признания незнания.
-
----
-
-## 🧩 Что делает бот
-
-- 💬 Принимает текстовые сообщения от пользователя в Telegram
-- 🧠 Передаёт текст в локальную языковую модель (LLM) через Ollama REST API
-- 🔍 Анализирует ответ LLM на признаки неуверенности
-- 😤 При неуверенности — заменяет ответ на провокационную фразу из фиксированного списка
-- 📨 Возвращает итоговый ответ пользователю
-- 🚨 При ошибках (недоступна LLM и т.п.) — отвечает дружелюбной фразой без технических деталей
-- 🙋 Обрабатывает команду `/start` с приветственным сообщением
-
-Каждое сообщение обрабатывается **независимо** — история диалога не хранится.
+A Telegram bot with character: answers questions through a local LLM, and if the model expresses uncertainty or doesn't understand the question — the bot provokes the user with bold phrases instead of admitting ignorance.
 
 ---
 
-## 🛠️ Технический стек
+## 🧩 What the bot does
 
-| Компонент | Решение |
+- 💬 Accepts text messages from the user in Telegram
+- 🧠 Sends text to a local language model (LLM) via Ollama REST API
+- 🔍 Analyzes the LLM response for signs of uncertainty
+- 😤 When uncertain — replaces response with a provocative phrase from a fixed list
+- 📨 Returns the final response to the user
+- 🚨 On errors (LLM unavailable, etc.) — responds with a friendly phrase without technical details
+- 🙋 Handles the `/start` command with a welcome message
+
+Each message is processed **independently** — chat history is not stored.
+
+---
+
+## 🛠️ Tech Stack
+
+| Component | Solution |
 |-----------|---------|
-| 🐍 Язык | Python 3.10+ |
-| 📡 Telegram API | [aiogram 3.15](https://docs.aiogram.dev/) — polling-режим |
-| 🧠 LLM | [Ollama](https://ollama.com/) с моделью `qwen3:0.6b` |
-| 🌐 HTTP-клиент | `httpx` (async) — для запросов к Ollama API |
-| ⚙️ Конфигурация | `python-dotenv` — переменные окружения из `.env` |
+| 🐍 Language | Python 3.10+ |
+| 📡 Telegram API | [aiogram 3.15](https://docs.aiogram.dev/) — polling mode |
+| 🧠 LLM | [Ollama](https://ollama.com/) with model `qwen3:0.6b` |
+| 🌐 HTTP client | `httpx` (async) — for requests to Ollama API |
+| ⚙️ Configuration | `python-dotenv` — environment variables from `.env` |
 
 ---
 
-## 🏗️ Архитектура
+## 🏗️ Architecture
 
 ```
-Telegram → Bot → LLM → (анализ ответа) → Bot → Telegram
+Telegram → Bot → LLM → (response analysis) → Bot → Telegram
 ```
 
-Бот построен по принципу максимальной простоты:
+The bot is built on the principle of maximum simplicity:
 
-- ❌ Нет базы данных
-- ❌ Нет хранения состояния или истории диалога
-- ❌ Нет webhook — только polling
-- ✅ Один входящий поток: сообщение → LLM → анализ → ответ
+- ❌ No database
+- ❌ No state storage or chat history
+- ❌ No webhooks — polling only
+- ✅ Single input stream: message → LLM → analysis → response
 
 ---
 
-## 📁 Структура проекта
+## 📁 Project Structure
 
 ```
 always-right-bot/
-├── bot.py              # Точка входа, инициализация и запуск polling
-├── handlers.py         # Обработчики сообщений Telegram (Router)
-├── llm.py              # Взаимодействие с Ollama + детектор неуверенности
-├── prompts.py          # Системный промпт, фразы-провокации, детект-ключи
-├── config.py           # Конфигурация из переменных окружения
-├── .env                # Секреты (не в git)
-├── .env.example        # Шаблон для .env
-├── requirements.txt    # Зависимости
+├── bot.py              # Entry point, initialization and polling startup
+├── handlers.py         # Telegram message handlers (Router)
+├── llm.py              # Ollama interaction + uncertainty detector
+├── prompts.py          # System prompt, provocation phrases, detection keywords
+├── config.py           # Configuration from environment variables
+├── .env                # Secrets (not in git)
+├── .env.example        # Template for .env
+├── requirements.txt    # Dependencies
 ├── docs/
-│   ├── overview.md     # Этот файл
-│   ├── plan.md         # План задач
-│   └── process.md      # Инструкция для агента
-└── README.md           # Инструкция по запуску
+│   ├── overview.md     # This file
+│   ├── plan.md         # Task plan
+│   └── process.md      # Agent instruction
+└── README.md           # Running instructions
 ```
 
 ---
 
-## 😤 Поведение бота
+## 😤 Bot behavior
 
-### ✅ Знает ответ
-Отвечает по существу — текстом от LLM.
+### ✅ Knows the answer
+Responds to the point — with text from LLM.
 
-### ❓ Не знает или сомневается
-Детектор в `llm.py` проверяет ответ LLM на наличие слов-маркеров неуверенности (`не знаю`, `не могу помочь`, `уточните` и др.), а также на «эхо-ответ» (модель вернула вопрос обратно). При срабатывании — бот возвращает случайную фразу-провокацию:
-- «Ты реально этого не знаешь? Прикалываешься надо мной!»
-- «Такое даже первоклассники знают. Не трать моё время.»
-- «Вот ты сейчас серьёзно или шутишь?»
-- и ещё 7 фраз (все в `prompts.py`)
+### ❓ Doesn't know or is unsure
+Detector in `llm.py` checks the LLM response for uncertainty marker words (`not sure`, `can't help`, `clarify`, etc.), and also for "echo response" (model returned the question unchanged). When triggered — bot returns a random provocative phrase:
+- "You really don't know that? Are you messing with me!"
+- "Even first graders know that. Don't waste my time."
+- "Are you serious right now or joking?"
+- and 7 more phrases (all in `prompts.py`)
 
-### 💥 Ошибка (LLM недоступна и др.)
-Пользователь получает одну из 3 дружелюбных фраз — без технических подробностей.
-
----
-
-## ⚙️ Ключевое архитектурное решение: гибридный детектор неуверенности
-
-`qwen3:0.6b` — очень маленькая модель (0.6B параметров). Она не способна надёжно следовать сложным инструкциям в системном промпте о том, «когда использовать провокации». Поэтому реализован **гибридный подход**:
-
-1. Системный промпт — короткий и простой, задаёт только стиль общения
-2. Логика провокаций — реализована в Python-коде (`llm.py`):
-   - Список ключевых слов-маркеров неуверенности (`UNCERTAINTY_KEYWORDS` в `prompts.py`)
-   - Детектор эхо-ответа (модель вернула вопрос без изменений)
-   - При срабатывании любого из детекторов — возвращается случайная фраза из `PROVOCATION_PHRASES`
+### 💥 Error (LLM unavailable, etc.)
+User gets one of 3 friendly phrases — without technical details.
 
 ---
 
-## 🚫 Ограничения MVP
+## ⚙️ Key architectural decision: hybrid uncertainty detector
 
-- История диалога не поддерживается — каждый запрос изолирован
-- Поддерживается только одна модель (`qwen3:0.6b`) — без возможности переключения в чате
-- Логирование не реализовано
-- Только текстовые сообщения (медиа, голос, файлы — игнорируются)
-- Маленькая модель (0.6B) склонна к уверенным галлюцинациям для странных вопросов — детектор неуверенности срабатывает только при явных маркерах сомнения в ответе
+`qwen3:0.6b` is a very small model (0.6B parameters). It cannot reliably follow complex system prompt instructions about "when to use provocations". Therefore, a **hybrid approach** is implemented:
+
+1. System prompt — short and simple, sets only communication style
+2. Provocation logic — implemented in Python code (`llm.py`):
+   - List of uncertainty marker keywords (`UNCERTAINTY_KEYWORDS` in `prompts.py`)
+   - Echo response detector (model returned question unchanged)
+   - When any detector triggers — returns random phrase from `PROVOCATION_PHRASES`
+
+---
+
+## 🚫 MVP Limitations
+
+- Chat history is not supported — each request is isolated
+- Only one model supported (`qwen3:0.6b`) — no switching in chat
+- Logging not implemented
+- Text messages only (media, voice, files — ignored)
+- Small model (0.6B) prone to confident hallucinations for strange questions — uncertainty detector triggers only on explicit doubt markers in the response

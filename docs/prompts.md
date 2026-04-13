@@ -1,27 +1,27 @@
 # MVP Prompts
 ___
-## 1st
-1. Посмотри SPEC.md
-2. Опиши проект проект в docs\overview.md, обязательно для разделов и подразделов используй смайлики подходящиеп по смыслу. В проекте разрабатывать только MVP часть, что в роудмап не добавляем.
-3. Сделай пошаговый план задач docs\plan.md, в котором разбей весь проект на задачи (идентификатор, подробное описание, definition of done, краткое описание результата, статус). Обязательно добавь последними задачи по подготовке README.md, корректировке overview.md c учетом решений принятных при разработке.
-4. Напиши инструкцию как агент должен брать и выполнять задачи docs\process.md:
-- прочитать docs
-- взять верхнюю задачу со статусом со статусом ToDo из docs\plan.mmd
-- изменить статус задачи на InProgress
-- выполнить задачу следуя инструкциям и так далее
+## 1st Iteration
+1. Check SPEC.md
+2. Describe project in docs/overview.md, be sure to use appropriate emojis for sections and subsections. Only develop MVP part in the project, don't add roadmap items.
+3. Create step-by-step task plan in docs/plan.md, breaking down entire project into tasks (identifier, detailed description, definition of done, brief result description, status). Be sure to add at the end tasks for preparing README.md and updating overview.md considering decisions made during development.
+4. Write instruction on how agent should take and execute tasks in docs/process.md:
+   - read docs
+   - take top task with ToDo status from docs/plan.md
+   - change task status to InProgress
+   - execute task following instructions and so on
 
-## 2nd
-1. Прочитай файл docs/process.md
-2. Исполняй его до тех пор, пока весь план не будет выполнен
+## 2nd Iteration
+1. Read file docs/process.md
+2. Execute it until entire plan is complete
 
-Телеграм бот: @xxx
+Telegram bot: @xxx
 
 Bot token: xxx
 
 ---
-# Улучшения
-## 3rd
-1. давай добавим их в docs/plan.md задачи и будем выполнять их согласно docs/process.md:
-- добавим выбор LLM модели
-- увеличим время отклика 60 секунд
-- сделаем имитацию того что что бот отвечает в Telegram
+# Improvements
+## 3rd Iteration
+1. Let's add these tasks to docs/plan.md and execute them according to docs/process.md:
+   - Add LLM model selection
+   - Increase response timeout to 60 seconds
+   - Simulate bot typing in Telegram

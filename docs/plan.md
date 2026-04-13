@@ -1,17 +1,17 @@
-# 📋 План задач — Always Right Bot
+# 📋 Task Plan — Always Right Bot
 
-Статусы: `ToDo` | `InProgress` | `Done`
+Statuses: `ToDo` | `InProgress` | `Done`
 
 ---
 
-## Задачи
+## Tasks
 
-### TASK-01 — Инициализация проекта
+### TASK-01 — Project Initialization
 
-**Описание:**
-Создать структуру проекта: папки, пустые файлы-модули, `requirements.txt`, `.env.example`, `.gitignore`.
+**Description:**
+Create project structure: folders, empty module files, `requirements.txt`, `.env.example`, `.gitignore`.
 
-Файлы к созданию:
+Files to create:
 - `bot.py`
 - `handlers.py`
 - `llm.py`
@@ -22,249 +22,249 @@
 - `.gitignore`
 
 **Definition of Done:**
-- Все файлы созданы с корректными именами
-- `requirements.txt` содержит `aiogram` и `httpx` (или `requests`) для работы с Ollama
-- `.env.example` содержит переменные: `BOT_TOKEN`, `OLLAMA_URL`, `OLLAMA_MODEL`
-- `.gitignore` исключает `.env` и `__pycache__`
+- All files created with correct names
+- `requirements.txt` contains `aiogram` and `httpx` (or `requests`) for working with Ollama
+- `.env.example` contains variables: `BOT_TOKEN`, `OLLAMA_URL`, `OLLAMA_MODEL`
+- `.gitignore` excludes `.env` and `__pycache__`
 
-**Результат:** Скелет проекта готов к разработке.
+**Result:** Project skeleton ready for development.
 
-**Статус:** `Done`
-
----
-
-### TASK-02 — Конфигурация (`config.py`)
-
-**Описание:**
-Реализовать модуль конфигурации, который читает настройки из переменных окружения (через `.env` файл).
-
-Переменные:
-- `BOT_TOKEN` — токен Telegram-бота
-- `OLLAMA_URL` — адрес Ollama (по умолчанию `http://localhost:11434`)
-- `OLLAMA_MODEL` — имя модели (по умолчанию `qwen3:0.6b`)
-
-Использовать `os.getenv` или `python-dotenv` (если не усложняет стек).
-
-**Definition of Done:**
-- `config.py` экспортирует `BOT_TOKEN`, `OLLAMA_URL`, `OLLAMA_MODEL`
-- При отсутствии `BOT_TOKEN` — поднимается понятное исключение
-- Значения по умолчанию для опциональных переменных заданы
-
-**Результат:** Централизованная конфигурация, не хардкодящая секреты.
-
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-03 — Системный промпт и фразы-провокации (`prompts.py`)
+### TASK-02 — Configuration (`config.py`)
 
-**Описание:**
-Создать модуль `prompts.py` с:
-1. Системным промптом, который задаёт боту характер: самоуверенный, дерзкий, «всегда прав». Если бот не знает ответа или сомневается — он должен использовать одну из фраз-провокаций, а не признавать незнание.
-2. Списком фраз-провокаций (не менее 8 штук из SPEC.md и аналогичных).
-3. Список фраз для ошибок (не менее 3 штук).
+**Description:**
+Implement configuration module that reads settings from environment variables (via `.env` file).
 
-Промпт должен явно инструктировать LLM:
-- Отвечать по существу, если знаешь
-- Если не уверен — выбрать одну из провокационных фраз и ответить ей
+Variables:
+- `BOT_TOKEN` — Telegram bot token
+- `OLLAMA_URL` — Ollama address (default `http://localhost:11434`)
+- `OLLAMA_MODEL` — model name (default `qwen3:0.6b`)
+
+Use `os.getenv` or `python-dotenv` (if it doesn't complicate the stack).
 
 **Definition of Done:**
-- Модуль содержит `SYSTEM_PROMPT: str`
-- Модуль содержит `PROVOCATION_PHRASES: list[str]` (≥ 8 фраз)
-- Модуль содержит `ERROR_PHRASES: list[str]` (≥ 3 фраз)
-- Промпт корректно встраивает список провокаций в инструкцию
+- `config.py` exports `BOT_TOKEN`, `OLLAMA_URL`, `OLLAMA_MODEL`
+- When `BOT_TOKEN` is missing — raises meaningful exception
+- Default values for optional variables are set
 
-**Результат:** Готовый промпт-модуль, определяющий личность бота.
+**Result:** Centralized configuration that doesn't hardcode secrets.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-04 — Клиент LLM (`llm.py`)
+### TASK-03 — System Prompt and Provocation Phrases (`prompts.py`)
 
-**Описание:**
-Реализовать модуль `llm.py` с функцией `ask_llm(user_text: str) -> str`, которая:
-1. Формирует запрос к Ollama REST API (`/api/chat` или `/api/generate`)
-2. Передаёт системный промпт из `prompts.py` и текст пользователя
-3. Возвращает текстовый ответ модели
-4. При любой ошибке (таймаут, недоступность, ошибка API) — возвращает случайную фразу из `ERROR_PHRASES`
+**Description:**
+Create `prompts.py` module with:
+1. System prompt that sets the bot's character: self-confident, bold, "always right". If bot doesn't know the answer or is unsure — it should use one of the provocation phrases, not admit ignorance.
+2. List of provocation phrases (at least 8 from SPEC.md and similar).
+3. List of error phrases (at least 3).
 
-Использовать синхронный или async HTTP-клиент совместимый с aiogram event loop.
+Prompt should explicitly instruct LLM:
+- Answer to the point if you know
+- If unsure — choose one of the provocative phrases and respond with it
 
 **Definition of Done:**
-- Функция `ask_llm` принимает строку, возвращает строку
-- При успехе возвращает ответ LLM
-- При ошибке — возвращает одну из фраз из `ERROR_PHRASES` (не исключение)
-- Не хранит состояние между вызовами
+- Module contains `SYSTEM_PROMPT: str`
+- Module contains `PROVOCATION_PHRASES: list[str]` (≥ 8 phrases)
+- Module contains `ERROR_PHRASES: list[str]` (≥ 3 phrases)
+- Prompt correctly embeds the list of provocations into the instruction
 
-**Результат:** Рабочий изолированный клиент LLM с обработкой ошибок.
+**Result:** Ready prompt module that defines bot's personality.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-05 — Обработчики Telegram (`handlers.py`)
+### TASK-04 — LLM Client (`llm.py`)
 
-**Описание:**
-Реализовать обработчики сообщений Telegram в `handlers.py`:
+**Description:**
+Implement `llm.py` module with function `ask_llm(user_text: str) -> str` that:
+1. Forms request to Ollama REST API (`/api/chat` or `/api/generate`)
+2. Passes system prompt from `prompts.py` and user text
+3. Returns text response from model
+4. On any error (timeout, unavailability, API error) — returns random phrase from `ERROR_PHRASES`
 
-1. `/start` — отправляет приветственное сообщение с объяснением, что бот «всегда прав»
-2. Любое текстовое сообщение — передаёт текст в `ask_llm`, возвращает ответ пользователю
-
-Обработчики должны быть зарегистрированы через `Router` aiogram.
+Use synchronous or async HTTP client compatible with aiogram event loop.
 
 **Definition of Done:**
-- `/start` отвечает приветственным сообщением в духе характера бота
-- Текстовые сообщения корректно проксируются через `ask_llm`
-- Ответ отправляется обратно тому же пользователю
-- Нетекстовые сообщения (фото, голос и т.д.) — игнорируются или получают нейтральный ответ
+- Function `ask_llm` accepts string, returns string
+- On success returns LLM response
+- On error — returns one of phrases from `ERROR_PHRASES` (not exception)
+- Doesn't store state between calls
 
-**Результат:** Полностью рабочие обработчики всех поддерживаемых событий.
+**Result:** Working isolated LLM client with error handling.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-06 — Точка входа (`bot.py`)
+### TASK-05 — Telegram Handlers (`handlers.py`)
 
-**Описание:**
-Реализовать `bot.py` — точку входа приложения:
-1. Инициализация `Bot` и `Dispatcher` из aiogram
-2. Подключение роутера из `handlers.py`
-3. Запуск polling
+**Description:**
+Implement Telegram message handlers in `handlers.py`:
+
+1. `/start` — sends welcome message explaining the bot "always right"
+2. Any text message — passes text to `ask_llm`, returns response to user
+
+Handlers should be registered via `Router` from aiogram.
 
 **Definition of Done:**
-- `python bot.py` запускает бота без ошибок
-- Polling работает, бот принимает и обрабатывает сообщения
-- При `Ctrl+C` бот корректно завершает работу
+- `/start` responds with welcome message in bot's character style
+- Text messages correctly proxied through `ask_llm`
+- Response sent back to the same user
+- Non-text messages (photos, voice, etc.) — ignored or receive neutral response
 
-**Результат:** Запускаемое приложение.
+**Result:** Fully working handlers for all supported events.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-07 — Ручное тестирование
+### TASK-06 — Entry Point (`bot.py`)
 
-**Описание:**
-Проверить работу бота вручную:
-1. Запустить Ollama с моделью `qwen3:0.6b`
-2. Запустить бота
-3. Отправить команду `/start` — проверить приветствие
-4. Отправить несколько вопросов, на которые модель знает ответ — проверить адекватные ответы
-5. Отправить заведомо странный/бессмысленный вопрос — проверить провокационную реакцию
-6. Остановить Ollama, отправить сообщение — проверить обработку ошибки (пользователь получает фразу, бот не падает)
-7. Отправить несколько запросов подряд — проверить стабильность
+**Description:**
+Implement `bot.py` — application entry point:
+1. Initialize `Bot` and `Dispatcher` from aiogram
+2. Connect router from `handlers.py`
+3. Start polling
 
 **Definition of Done:**
-- Все 7 сценариев пройдены без зависаний и неожиданных падений
-- Ответы соответствуют ожидаемому поведению из SPEC.md
-- Зафиксированы любые баги — и исправлены (или описаны отдельными задачами)
+- `python bot.py` starts bot without errors
+- Polling works, bot receives and processes messages
+- On `Ctrl+C` bot correctly shuts down
 
-**Результат:** Подтверждённая работоспособность MVP.
+**Result:** Runnable application.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-08 — Подготовка `README.md`
+### TASK-07 — Manual Testing
 
-**Описание:**
-Написать `README.md` с инструкцией по запуску, понятной студенту:
-
-Разделы:
-- Краткое описание бота (1-2 предложения)
-- Требования: Python версия, Ollama, модель `qwen3:0.6b`
-- Установка: клонирование, создание `.env`, установка зависимостей
-- Запуск Ollama и загрузка модели (`ollama pull qwen3:0.6b`)
-- Запуск бота (`python bot.py`)
-- Описание команд бота (`/start` и обычные сообщения)
-- Возможные проблемы и их решение
+**Description:**
+Check bot functionality manually:
+1. Start Ollama with model `qwen3:0.6b`
+2. Start bot
+3. Send `/start` command — check greeting
+4. Send several questions that model knows the answer to — check adequate responses
+5. Send deliberately strange/meaningless question — check provocative reaction
+6. Stop Ollama, send message — check error handling (user gets phrase, bot doesn't crash)
+7. Send several requests in a row — check stability
 
 **Definition of Done:**
-- `README.md` создан в корне проекта
-- Инструкция воспроизводима «с нуля» без дополнительных пояснений
-- Написано простым языком, понятным студенту
+- All 7 scenarios passed without hangs and unexpected crashes
+- Responses match expected behavior from SPEC.md
+- Any bugs detected and fixed (or described as separate tasks)
 
-**Результат:** Готовая пользовательская документация.
+**Result:** Confirmed MVP functionality.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-09 — Корректировка `docs/overview.md`
+### TASK-08 — Prepare `README.md`
 
-**Описание:**
-Обновить `docs/overview.md` по итогам разработки:
-- Уточнить фактический стек (версии библиотек, если важно)
-- Описать реальную структуру файлов (если она отличается от запланированной)
-- Добавить раздел об ограничениях, выявленных в ходе разработки
-- Описать бонусные решения или отклонения от SPEC, если они были
+**Description:**
+Write `README.md` with running instructions understandable to a student:
+
+Sections:
+- Brief bot description (1-2 sentences)
+- Requirements: Python version, Ollama, model `qwen3:0.6b`
+- Installation: cloning, creating `.env`, installing dependencies
+- Running Ollama and loading model (`ollama pull qwen3:0.6b`)
+- Running bot (`python bot.py`)
+- Bot command description (`/start` and regular messages)
+- Troubleshooting and solutions
 
 **Definition of Done:**
-- `overview.md` отражает реальное состояние проекта, а не проектный план
-- Все секции актуальны и не содержат устаревшей информации
-- Структура файлов в документе совпадает с реальной
+- `README.md` created in project root
+- Instructions reproducible "from scratch" without additional explanations
+- Written in simple language understandable to a student
 
-**Результат:** Актуальная техническая документация по проекту.
+**Result:** Ready user documentation.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-10 — Выбор модели при старте (`bot.py`, `llm.py`)
+### TASK-09 — Update `docs/overview.md`
 
-**Описание:**
-Добавить интерактивный выбор LLM-модели при запуске бота:
-1. При старте запросить у Ollama список доступных моделей (`GET /api/tags`)
-2. Вывести нумерованный список в консоль, отметив модель по умолчанию из `.env`
-3. Дать пользователю ввести номер или нажать Enter для дефолтной модели
-4. Обновить `config.OLLAMA_MODEL` выбранным значением до запуска polling
-5. Если Ollama недоступна — продолжить с моделью из `.env`, вывести предупреждение
-
-Также исправить `llm.py`: вместо `from config import OLLAMA_MODEL` использовать `import config` и обращаться к `config.OLLAMA_MODEL` напрямую — чтобы подхватывать изменение модели в рантайме.
+**Description:**
+Update `docs/overview.md` after development:
+- Clarify actual stack (library versions if important)
+- Describe real file structure (if different from planned)
+- Add section on limitations discovered during development
+- Describe bonus solutions or deviations from SPEC if any
 
 **Definition of Done:**
-- При старте в консоли отображается список доступных моделей
-- Пользователь может выбрать модель по номеру или пропустить (Enter)
-- Выбранная модель используется для всех последующих запросов к LLM
-- При недоступности Ollama бот стартует без ошибок, используя дефолт из `.env`
-- `llm.py` читает `config.OLLAMA_MODEL` в момент каждого запроса, а не при импорте
+- `overview.md` reflects real project state, not project plan
+- All sections are current and don't contain outdated information
+- File structure in document matches real structure
 
-**Результат:** Можно выбирать модель без правки `.env` при каждом запуске.
+**Result:** Current technical documentation of project.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-11 — Увеличить таймаут запроса к LLM
+### TASK-10 — Model Selection on Startup (`bot.py`, `llm.py`)
 
-**Описание:**
-Вынести таймаут HTTP-запроса к Ollama в `config.py` как переменную `OLLAMA_TIMEOUT` с возможностью переопределения через `.env`. Увеличить значение по умолчанию до 120 секунд — крупные модели (например, `gemma4:26b`) могут генерировать ответ дольше текущих 60 секунд. Обновить `.env.example` с новой переменной.
+**Description:**
+Add interactive LLM model selection on bot startup:
+1. On startup ask Ollama for list of available models (`GET /api/tags`)
+2. Output numbered list to console, marking default model from `.env`
+3. Let user enter number or press Enter for default model
+4. Update `config.OLLAMA_MODEL` with selected value before polling startup
+5. If Ollama unavailable — continue with model from `.env`, print warning
+
+Also fix `llm.py`: instead of `from config import OLLAMA_MODEL` use `import config` and access `config.OLLAMA_MODEL` directly — to pick up model change at runtime.
 
 **Definition of Done:**
-- `config.py` экспортирует `OLLAMA_TIMEOUT: int` (по умолчанию 120)
-- `llm.py` использует `config.OLLAMA_TIMEOUT` вместо хардкода `60.0`
-- `.env.example` содержит `OLLAMA_TIMEOUT=120`
+- On startup console shows list of available models
+- User can select model by number or skip (Enter)
+- Selected model used for all subsequent LLM requests
+- Bot starts without errors when Ollama unavailable, uses default from `.env`
+- `llm.py` reads `config.OLLAMA_MODEL` at time of each request, not at import
 
-**Результат:** Таймаут настраивается через `.env`, дефолт увеличен до 120 сек.
+**Result:** Can select model without editing `.env` each time.
 
-**Статус:** `Done`
+**Status:** `Done`
 
 ---
 
-### TASK-12 — Индикатор набора текста в Telegram
+### TASK-11 — Increase LLM Request Timeout
 
-**Описание:**
-Пока бот ждёт ответа от LLM, отправлять в чат действие `typing` — пользователь увидит анимацию «бот печатает...» вместо тишины.
-
-Так как генерация может занять больше 5 секунд (лимит одного `send_chat_action`), нужно отправлять действие в цикле параллельно с запросом к LLM: запустить фоновую задачу (`asyncio.create_task`), которая каждые 4 секунды повторяет `send_chat_action`, и отменить её после получения ответа.
+**Description:**
+Move HTTP request timeout to Ollama into `config.py` as variable `OLLAMA_TIMEOUT` with ability to override via `.env`. Increase default value to 120 seconds — large models (e.g., `gemma4:26b`) may generate response longer than current 60 seconds. Update `.env.example` with new variable.
 
 **Definition of Done:**
-- Пока LLM генерирует ответ, в Telegram отображается индикатор «печатает»
-- Индикатор останавливается сразу после получения ответа
-- При ошибке LLM индикатор тоже корректно останавливается
+- `config.py` exports `OLLAMA_TIMEOUT: int` (default 120)
+- `llm.py` uses `config.OLLAMA_TIMEOUT` instead of hardcoded `60.0`
+- `.env.example` contains `OLLAMA_TIMEOUT=120`
 
-**Результат:** Пользователь видит, что бот работает, а не завис.
+**Result:** Timeout configurable via `.env`, default increased to 120 sec.
 
-**Статус:** `Done`
+**Status:** `Done`
+
+---
+
+### TASK-12 — Typing Indicator in Telegram
+
+**Description:**
+While bot waits for LLM response, send `typing` action to chat — user will see "bot is typing..." animation instead of silence.
+
+Since generation can take more than 5 seconds (limit of one `send_chat_action`), need to send action in loop in parallel with LLM request: start background task (`asyncio.create_task`) that repeats `send_chat_action` every 4 seconds, and cancel it after getting response.
+
+**Definition of Done:**
+- While LLM generates response, Telegram shows "typing" indicator
+- Indicator stops immediately after getting response
+- On LLM error indicator also stops correctly
+
+**Result:** User sees bot is working, not frozen.
+
+**Status:** `Done`

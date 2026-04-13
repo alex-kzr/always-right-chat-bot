@@ -14,16 +14,16 @@ async def select_model() -> None:
             response = await client.get(f"{config.OLLAMA_URL}/api/tags")
             models = [m["name"] for m in response.json().get("models", [])]
     except Exception as e:
-        print(f"⚠️  Не удалось подключиться к Ollama ({config.OLLAMA_URL}): {e}")
-        print(f"⚠️  Используется модель по умолчанию: {config.OLLAMA_MODEL}\n")
+        print(f"⚠️  Could not connect to Ollama ({config.OLLAMA_URL}): {e}")
+        print(f"⚠️  Using default model: {config.OLLAMA_MODEL}\n")
         return
 
-    print("\nДоступные модели:")
+    print("\nAvailable models:")
     for i, name in enumerate(models, 1):
-        marker = " (по умолчанию)" if name == config.OLLAMA_MODEL else ""
+        marker = " (default)" if name == config.OLLAMA_MODEL else ""
         print(f"  {i}. {name}{marker}")
 
-    print(f"\nВведите номер модели или нажмите Enter для использования [{config.OLLAMA_MODEL}]: ", end="", flush=True)
+    print(f"\nEnter model number or press Enter to use [{config.OLLAMA_MODEL}]: ", end="", flush=True)
     choice = input().strip()
 
     if choice == "":
@@ -32,7 +32,7 @@ async def select_model() -> None:
     if choice.isdigit() and 1 <= int(choice) <= len(models):
         config.OLLAMA_MODEL = models[int(choice) - 1]
     else:
-        print(f"⚠️  Неверный выбор. Используется: {config.OLLAMA_MODEL}\n")
+        print(f"⚠️  Invalid choice. Using: {config.OLLAMA_MODEL}\n")
 
 
 async def main() -> None:
